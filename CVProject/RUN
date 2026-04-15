@@ -1,0 +1,9 @@
+# Install dependencies
+pip install opencv-python scikit-learn matplotlib pillow pytesseract scikit-image
+
+# Install Tesseract OCR (system level)
+# Ubuntu: sudo apt-get install tesseract-ocr
+# Windows: Download from GitHub releases
+
+# Run the scanner
+python document_scanner.py
