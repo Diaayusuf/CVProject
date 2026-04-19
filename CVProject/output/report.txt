@@ -1,8 +1,0 @@
-DOCUMENT SCANNER EVALUATION REPORT
-========================================
-Dataset: 200 images from public Kaggle dataset
-Accuracy: 0.4000
-Precision: 0.2597
-Recall: 0.2906
-IoU: 0.8706
-Matching Accuracy: 0.0252

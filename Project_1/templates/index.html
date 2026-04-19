@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Document Scanner</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 3px solid #22c55e;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #22c55e, #38bdf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .upload-container {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px auto;
+            max-width: 600px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #1e293b;
+            border: 2px solid #22c55e;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .file-label:hover {
+            background: #22c55e;
+            color: #0f172a;
+            transform: translateY(-2px);
+        }
+
+        button {
+            padding: 12px 35px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #334155;
+            transition: all 0.3s;
+        }
+
+        .section:hover {
+            border-color: #22c55e;
+            box-shadow: 0 5px 25px rgba(34, 197, 94, 0.1);
+        }
+
+        .section h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #334155;
+            font-size: 1.5rem;
+        }
+
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .image-card {
+            background: #0f172a;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            border: 1px solid #334155;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            border-color: #22c55e;
+        }
+
+        .image-card img {
+            width: 100%;
+            height: auto;
+            max-height: 350px;
+            object-fit: contain;
+            background: #000;
+            border-bottom: 1px solid #334155;
+        }
+
+        .image-title {
+            padding: 12px;
+            text-align: center;
+            background: #1e293b;
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .pyramid-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pyramid-card {
+            background: #0f172a;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        .pyramid-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #334155;
+        }
+
+        .pyramid-title {
+            padding: 10px;
+            text-align: center;
+            background: #1e293b;
+            font-weight: bold;
+            color: #22c55e;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #0f172a;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .compare-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .report {
+            background: #020617;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            border: 1px solid #334155;
+        }
+
+        .report h2 {
+            color: #22c55e;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .report h3 {
+            color: #38bdf8;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 3px solid #22c55e;
+        }
+
+        .info-card p {
+            margin: 8px 0;
+            color: #cbd5f5;
+        }
+
+        .info-card strong {
+            color: #22c55e;
+        }
+
+        .multiscale-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .multiscale-item {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .multiscale-item:hover {
+            border-color: #22c55e;
+        }
+
+        .threshold-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #0f172a;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .threshold-table th {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .threshold-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            color: #cbd5f5;
+        }
+
+        .metrics-highlight {
+            background: linear-gradient(135deg, #22c55e20, #16a34a20);
+            border: 1px solid #22c55e;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .metrics-highlight p {
+            font-size: 1.1rem;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background: #334155;
+            margin: 20px 0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #334155;
+            border-top: 3px solid #22c55e;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 1024px) {
+            .pyramid-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .compare-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .pyramid-grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 10px;
+            }
+            .section {
+                padding: 15px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #22c55e;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Smart Document Scanner</h1>
+    <p class="subtitle">Advanced Document Analysis using Harris, SIFT, Pyramid, and AI Classification</p>
+</div>
+
+<div class="upload-container">
+    <form method="POST" enctype="multipart/form-data" onsubmit="showLoading()">
+        <div class="file-input-wrapper">
+            <input type="file" name="image" id="fileInput" accept="image/*" required>
+            <label for="fileInput" class="file-label">Choose Image</label>
+        </div>
+        <button type="submit">Process & Analyze</button>
+    </form>
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 10px;">Processing document...</p>
+    </div>
+</div>
+
+<div class="container">
+
+{% if results %}
+    <!-- Original vs Final Comparison -->
+    <div class="section">
+        <h2>Original vs Final Scanned Document</h2>
+        <div class="compare-section">
+            <div class="image-card">
+                <img src="{{ results.original }}" alt="Original Image">
+                <div class="image-title">Original Uploaded Image</div>
+            </div>
+            <div class="image-card">
+                <img src="{{ results.final }}" alt="Final Scanned">
+                <div class="image-title">Final Scanned Document</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preprocessing -->
+    <div class="section">
+        <h2>1. Image Preprocessing</h2>
+        <div class="images-grid">
+            <div class="image-card">
+                <img src="{{ results.filtered }}" alt="Filtered Image">
+                <div class="image-title">Gaussian Filter</div>
+            </div>
+            <div class="image-card">
+                <img src="{{ results.median }}" alt="Median Filter">
+                <div class="image-title">Median Filter</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Harris -->
+    <div class="section">
+        <h2>2. Harris Corner Detection</h2>
+        <div class="images-grid">
+            <div class="image-card">
+                <img src="{{ results.harris }}" alt="Harris Corners">
+                <div class="image-title">Harris Corners Detected ({{ report.harris }} corners)</div>
+            </div>
+        </div>
+        
+        <!-- Threshold Analysis Table -->
+        {% if report.harris_threshold_analysis %}
+        <div style="margin-top: 20px;">
+            <h3 style="color: #38bdf8; margin-bottom: 10px;">Threshold Tuning Analysis</h3>
+            <table class="threshold-table">
+                <thead>
+                    <tr>
+                        <th>Threshold Value</th>
+                        <th>Corners Detected</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report.harris_threshold_analysis %}
+                    <tr>
+                        <td>{{ "%.2f"|format(item.threshold) }}</td>
+                        <td>{{ item.corners }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Gaussian Pyramid - All 4 Levels -->
+    <div class="section">
+        <h2>3a. Gaussian Pyramid Analysis (All 4 Levels)</h2>
+        <div class="pyramid-grid">
+            {% for i in range(4) %}
+            <div class="pyramid-card">
+                <img src="{{ results.pyramid_levels[i] }}" alt="Gaussian Level {{ i }}">
+                <div class="pyramid-title">Level {{ i }} - {{ results.pyramid_data[i].size[0] }}x{{ results.pyramid_data[i].size[1] }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Laplacian Pyramid -->
+    {% if results.laplacian_levels %}
+    <div class="section">
+        <h2>3b. Laplacian Pyramid (Edge Details)</h2>
+        <div class="pyramid-grid">
+            {% for lap_img in results.laplacian_levels %}
+            <div class="pyramid-card">
+                <img src="{{ lap_img }}" alt="Laplacian Level {{ loop.index0 }}">
+                <div class="pyramid-title">Level {{ loop.index0 }} - Edge Details</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- SIFT -->
+    <div class="section">
+        <h2>4a. SIFT Feature Extraction</h2>
+        <div class="images-grid">
+            <div class="image-card">
+                <img src="{{ results.sift }}" alt="SIFT">
+                <div class="image-title">SIFT Keypoints ({{ results.sift_count }} keypoints)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Matching -->
+    {% if results.matching %}
+    <div class="section">
+        <h2>4b. SIFT Feature Matching</h2>
+        <div class="images-grid">
+            <div class="image-card">
+                <img src="{{ results.matching }}" alt="Feature Matching">
+                <div class="image-title">
+                    Matches Found: {{ report.matching.matches }} 
+                    (Matching Accuracy: {{ report.matching.accuracy }}%)
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Segmentation -->
+    <div class="section">
+        <h2>5. Text Segmentation</h2>
+        <div class="images-grid">
+            <div class="image-card">
+                <img src="{{ results.segmentation }}" alt="Segmentation">
+                <div class="image-title">
+                    Detected Text Regions: {{ report.segmentation.regions }}
+                    (IoU Score: {{ report.segmentation.iou }})
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Classification -->
+    <div class="section">
+        <h2>6. Document Classification</h2>
+        <div style="text-align: center;">
+            <div class="badge">{{ results.classification_label }}</div>
+        </div>
+        <div class="images-grid">
+            <div class="image-card">
+                <img src="{{ results.classification }}" alt="Classification">
+                <div class="image-title">Classification Result: {{ results.classification_label }}</div>
+            </div>
+        </div>
+    </div>
+
+{% endif %}
+
+{% if report %}
+<div class="report">
+    <h2>Detailed System Report and Evaluation Metrics</h2>
+
+    <!-- Dataset Info -->
+    <div class="report-grid">
+        <div class="info-card">
+            <h3>Dataset Information</h3>
+            <p><strong>Total Images:</strong> {{ report.dataset.total }}</p>
+            <p><strong>Training Set:</strong> {{ report.dataset.train }}</p>
+            <p><strong>Test Set:</strong> {{ report.dataset.test }}</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Harris Detection</h3>
+            <p><strong>Corners Detected:</strong> {{ report.harris }}</p>
+            <p><strong>Method:</strong> cv2.cornerHarris()</p>
+            <p><strong>Block Size:</strong> 2</p>
+            <p><strong>Kernel Size:</strong> 3</p>
+        </div>
+
+        <div class="info-card">
+            <h3>SIFT Features</h3>
+            <p><strong>Keypoints Found:</strong> {{ report.sift }}</p>
+            <p><strong>Descriptor Size:</strong> 128</p>
+            <p><strong>nfeatures:</strong> 500</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Text Segmentation</h3>
+            <p><strong>Text Regions:</strong> {{ report.segmentation.regions }}</p>
+            <p><strong>IoU Score:</strong> {{ report.segmentation.iou }}</p>
+            <p><strong>Method:</strong> Otsu Thresholding</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Classification</h3>
+            <p><strong>Document Class:</strong> {{ report.classification.label }}</p>
+            <p><strong>Method:</strong> {{ report.classification.method }}</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Final Pipeline</h3>
+            <p><strong>Boundary Detected:</strong> 
+                {% if report.pipeline.boundary %}Yes{% else %}No{% endif %}
+            </p>
+            <p><strong>Perspective Corrected:</strong> Yes</p>
+            <p><strong>Text Regions Count:</strong> {{ report.pipeline.regions }}</p>
+        </div>
+    </div>
+
+    <!-- Preprocessing Quality Metrics -->
+    <h3>Preprocessing Quality Metrics</h3>
+    <div class="report-grid">
+        <div class="info-card">
+            <p><strong>Gaussian Filter</strong></p>
+            <p>MSE: {{ report.preprocessing.mse_g }}</p>
+            <p>PSNR: {{ report.preprocessing.psnr_g }} dB</p>
+            <p style="color: {{ 'green' if report.preprocessing.psnr_g > 30 else 'orange' }};">
+                Quality: {{ 'Excellent' if report.preprocessing.psnr_g > 40 else 'Good' if report.preprocessing.psnr_g > 30 else 'Fair' }}
+            </p>
+        </div>
+        <div class="info-card">
+            <p><strong>Median Filter</strong></p>
+            <p>MSE: {{ report.preprocessing.mse_m }}</p>
+            <p>PSNR: {{ report.preprocessing.psnr_m }} dB</p>
+            <p style="color: {{ 'green' if report.preprocessing.psnr_m > 30 else 'orange' }};">
+                Quality: {{ 'Excellent' if report.preprocessing.psnr_m > 40 else 'Good' if report.preprocessing.psnr_m > 30 else 'Fair' }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Classification Performance Metrics -->
+    <h3>Classification Performance (Naive Bayes)</h3>
+    <div class="metrics-highlight">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center;">
+            <div>
+                <p style="color: #38bdf8; font-size: 0.9rem;">Accuracy</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #22c55e;">{{ report.classification.accuracy }}%</p>
+            </div>
+            <div>
+                <p style="color: #38bdf8; font-size: 0.9rem;">Precision</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #22c55e;">{{ report.classification.precision }}%</p>
+            </div>
+            <div>
+                <p style="color: #38bdf8; font-size: 0.9rem;">Recall</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #22c55e;">{{ report.classification.recall }}%</p>
+            </div>
+            <div>
+                <p style="color: #38bdf8; font-size: 0.9rem;">F1-Score</p>
+                <p style="font-size: 2rem; font-weight: bold; color: #22c55e;">{{ report.classification.f1|default(0)|round(2) }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Matching Metrics -->
+    {% if report.matching %}
+    <h3>Feature Matching Metrics</h3>
+    <div class="report-grid">
+        <div class="info-card">
+            <p><strong>Total Matches Found:</strong> {{ report.matching.matches }}</p>
+            <p><strong>Matching Accuracy:</strong> {{ report.matching.accuracy }}%</p>
+            <p><strong>Ratio Test Threshold:</strong> 0.75 (Lowe's)</p>
+            <p><strong>Matcher:</strong> BFMatcher (L2 Norm)</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Multi-Scale Pyramid Analysis -->
+    <h3>Multi-Scale Pyramid Analysis (Scale-Space)</h3>
+    <div class="multiscale-list">
+        {% for level in report.multiscale %}
+        <div class="multiscale-item">
+            <strong>Level {{ loop.index0 }}</strong><br>
+            Dimensions: {{ level.size[0] }} x {{ level.size[1] }}<br>
+            Corners: {{ level.corners }}<br>
+            SIFT Points: {{ level.sift }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- IoU Explanation -->
+    <div style="margin-top: 20px; padding: 15px; background: #1e293b; border-radius: 10px;">
+        <p style="color: #94a3b8; font-size: 0.9rem;">
+            <strong style="color: #22c55e;">IoU (Intersection over Union):</strong> 
+            Measures segmentation accuracy. Score of {{ report.segmentation.iou }} indicates 
+            {{ 'excellent' if report.segmentation.iou > 0.8 else 'good' if report.segmentation.iou > 0.6 else 'moderate' }} 
+            overlap between detected and ground truth regions.
+        </p>
+    </div>
+
+    <hr>
+
+    <div style="text-align: center; margin-top: 20px; padding: 15px; background: #0f172a; border-radius: 10px;">
+        <p style="color: #22c55e; font-size: 1.1rem;">All 7 Core Modules Successfully Integrated</p>
+        <p style="font-size: 0.9rem; color: #64748b;">
+            Preprocessing (Gaussian + Median) | Harris Corner Detection | Multi-Scale Pyramid | 
+            SIFT Features + Matching | Segmentation (Otsu) | Naive Bayes Classification | Final Pipeline
+        </p>
+        <p style="font-size: 0.9rem; color: #64748b; margin-top: 10px;">
+            Evaluation Metrics: MSE, PSNR, IoU, Accuracy, Precision, Recall, F1-Score, Matching Accuracy
+        </p>
+    </div>
+</div>
+{% endif %}
+
+</div>
+
+<script>
+    function showLoading() {
+        const fileInput = document.getElementById('fileInput');
+        if (fileInput.files.length > 0) {
+            document.getElementById('loading').style.display = 'block';
+        }
+    }
+
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const label = document.querySelector('.file-label');
+                label.innerHTML = file.name.substring(0, 30);
+                label.style.background = '#22c55e';
+                label.style.color = '#0f172a';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+
+</body>
+</html>
